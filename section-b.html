@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Section B — Open-Ended Questions</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #0a0a0f;
+    --surface: #13131a;
+    --surface2: #1c1c26;
+    --border: rgba(255,255,255,0.07);
+    --border2: rgba(255,255,255,0.14);
+    --accent: #f59e0b;
+    --accent2: #fbbf24;
+    --text: #f0f0ff;
+    --muted: rgba(240,240,255,0.45);
+    --mono: 'DM Mono', monospace;
+    --sans: 'DM Sans', sans-serif;
+    --display: 'Syne', sans-serif;
+  }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    min-height: 100vh;
+  }
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(245,158,11,0.025) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(245,158,11,0.025) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+  .header {
+    position: relative; z-index: 10;
+    padding: 2rem 2rem 0;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .logo {
+    font-family: var(--display); font-weight: 800; font-size: 1.1rem;
+    letter-spacing: -0.02em; color: var(--text);
+    display: flex; align-items: center; gap: 10px;
+  }
+  .logo-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 12px var(--accent); }
+  .nav-links { display: flex; gap: 6px; list-style: none; }
+  .nav-links a {
+    color: var(--muted); text-decoration: none; font-size: 0.85rem;
+    padding: 6px 14px; border-radius: 99px; border: 1px solid transparent; transition: all 0.2s;
+  }
+  .nav-links a:hover, .nav-links a.active { color: var(--text); border-color: var(--border2); background: var(--surface2); }
+  .nav-links a.active { color: var(--accent2); }
+
+  .hero {
+    position: relative; z-index: 5;
+    padding: 4rem 2rem 3rem; max-width: 800px; margin: 0 auto; text-align: center;
+  }
+  .section-badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: rgba(245,158,11,0.12); border: 1px solid rgba(245,158,11,0.3);
+    border-radius: 99px; padding: 5px 14px; font-size: 0.75rem;
+    font-family: var(--mono); color: var(--accent2);
+    letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 1.5rem;
+  }
+  .hero h1 {
+    font-family: var(--display); font-size: clamp(2rem, 5vw, 3.2rem);
+    font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; margin-bottom: 1rem;
+  }
+  .hero h1 span {
+    background: linear-gradient(135deg, #f59e0b, #fbbf24, #fde68a);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+  }
+  .hero p { color: var(--muted); font-size: 0.95rem; line-height: 1.7; max-width: 500px; margin: 0 auto; }
+
+  .content { position: relative; z-index: 5; max-width: 800px; margin: 0 auto; padding: 0 2rem 5rem; }
+
+  .q-block {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 16px; margin-bottom: 1.5rem; overflow: hidden;
+    transition: border-color 0.2s;
+  }
+  .q-block:hover { border-color: var(--border2); }
+
+  .q-head {
+    display: flex; align-items: center; gap: 14px;
+    padding: 1.25rem 1.5rem; cursor: pointer; user-select: none;
+  }
+  .q-num-badge {
+    font-family: var(--mono); font-size: 0.72rem; font-weight: 500;
+    background: rgba(245,158,11,0.15); color: var(--accent2);
+    border: 1px solid rgba(245,158,11,0.3);
+    border-radius: 6px; padding: 4px 10px; white-space: nowrap; flex-shrink: 0;
+  }
+  .q-title { font-size: 0.95rem; font-weight: 500; color: var(--text); flex: 1; line-height: 1.4; }
+  .q-pts { font-family: var(--mono); font-size: 0.72rem; color: var(--muted); white-space: nowrap; }
+  .toggle-icon {
+    font-size: 1rem; color: var(--muted); transition: transform 0.3s;
+    width: 20px; text-align: center; flex-shrink: 0;
+  }
+  .q-block.open .toggle-icon { transform: rotate(180deg); }
+
+  .q-body {
+    display: none; padding: 0 1.5rem 1.5rem;
+    border-top: 1px solid var(--border);
+  }
+  .q-block.open .q-body { display: block; }
+
+  .question-text {
+    background: var(--surface2); border-radius: 10px;
+    padding: 1rem 1.25rem; margin: 1.25rem 0 1rem;
+    font-size: 0.875rem; color: var(--muted); line-height: 1.65;
+    border-left: 3px solid rgba(245,158,11,0.4);
+  }
+
+  .answer-section h3 {
+    font-family: var(--display); font-size: 0.72rem; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 0.1em; color: var(--accent2);
+    margin-bottom: 0.75rem; margin-top: 1.25rem;
+  }
+  .answer-section p {
+    font-size: 0.9rem; line-height: 1.75; color: rgba(240,240,255,0.8);
+    margin-bottom: 0.75rem;
+  }
+  .code-block {
+    background: #0d0d14; border: 1px solid var(--border2);
+    border-radius: 10px; padding: 1rem 1.25rem;
+    font-family: var(--mono); font-size: 0.8rem; color: #c4baff;
+    margin: 0.75rem 0; overflow-x: auto; line-height: 1.75;
+    white-space: pre;
+  }
+  .highlight { color: #fbbf24; }
+  .hl-green { color: #4ade80; }
+  .hl-purple { color: #c084fc; }
+  .hl-blue { color: #60a5fa; }
+
+  code {
+    font-family: var(--mono); font-size: 0.85em;
+    background: rgba(245,158,11,0.12); color: var(--accent2);
+    border-radius: 4px; padding: 1px 6px;
+  }
+
+  .key-points {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 1rem;
+  }
+  .kp {
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 8px; padding: 0.75rem 1rem; font-size: 0.82rem; color: rgba(240,240,255,0.75);
+    border-left: 3px solid rgba(245,158,11,0.35);
+  }
+  .kp strong { color: var(--accent2); display: block; font-size: 0.78rem; margin-bottom: 3px; }
+
+  .trace-output {
+    background: #050508; border: 1px solid var(--border2); border-radius: 10px;
+    padding: 1rem 1.25rem; font-family: var(--mono); font-size: 0.85rem;
+    color: #4ade80; margin: 0.75rem 0; line-height: 1.8;
+  }
+  .trace-output .label {
+    font-size: 0.68rem; color: var(--muted); letter-spacing: 0.1em;
+    text-transform: uppercase; margin-bottom: 6px; display: block;
+  }
+
+  .nav-bottom { display: flex; justify-content: space-between; align-items: center; padding-top: 2rem; }
+  .btn-nav {
+    padding: 0.65rem 1.4rem; border-radius: 8px; font-family: var(--display);
+    font-size: 0.85rem; font-weight: 600; cursor: pointer; text-decoration: none;
+    transition: all 0.2s; display: inline-flex; align-items: center; gap: 6px;
+  }
+  .btn-prev { background: transparent; color: var(--text); border: 1px solid var(--border2); }
+  .btn-prev:hover { background: var(--surface2); }
+  .btn-next { background: var(--accent); color: #000; border: none; }
+  .btn-next:hover { background: var(--accent2); }
+
+  .expand-all {
+    display: flex; justify-content: flex-end; margin-bottom: 1rem;
+  }
+  .btn-expand-all {
+    font-family: var(--mono); font-size: 0.75rem; color: var(--muted);
+    background: transparent; border: 1px solid var(--border);
+    border-radius: 6px; padding: 5px 12px; cursor: pointer; transition: all 0.2s;
+  }
+  .btn-expand-all:hover { color: var(--text); border-color: var(--border2); }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="logo"><div class="logo-dot"></div>PyQuiz</div>
+  <nav><ul class="nav-links">
+    <li><a href="index.html">Section A</a></li>
+    <li><a href="section-b.html" class="active">Section B</a></li>
+    <li><a href="section-c.html">Section C</a></li>
+  </ul></nav>
+</header>
+
+<div class="hero">
+  <div class="section-badge">Section B</div>
+  <h1>Open-Ended<br><span>Questions</span></h1>
+  <p>9 questions worth 90 points total. Click any question to expand the full answer and explanation.</p>
+</div>
+
+<div class="content">
+  <div class="expand-all">
+    <button class="btn-expand-all" onclick="toggleAll()">Expand all</button>
+  </div>
+
+  <!-- Q1 -->
+  <div class="q-block" id="b1">
+    <div class="q-head" onclick="toggle('b1')">
+      <span class="q-num-badge">Q1</span>
+      <span class="q-title">File Reading with <code>with</code> Statement</span>
+      <span class="q-pts">10 pts</span>
+      <span class="toggle-icon">▼</span>
+    </div>
+    <div class="q-body">
+      <div class="question-text">Explain how you would read data from a text file in Python. What is the advantage of using the <code>with</code> statement? Provide a code example that reads a file line by line and removes trailing whitespace.</div>
+      <div class="answer-section">
+        <h3>Answer</h3>
+        <p>To read a file in Python, use <code>open()</code> with a file path and mode. The <strong>advantage of the <code>with</code> statement</strong> is that it automatically closes the file when the block exits — even if an exception occurs. Without it, you must call <code>file.close()</code> manually and risk leaving it open if an error happens.</p>
+        <div class="code-block"><span class="highlight">with</span> <span class="hl-blue">open</span>(<span class="hl-green">"data.txt"</span>, <span class="hl-green">"r"</span>) <span class="highlight">as</span> file:
+    <span class="highlight">for</span> line <span class="highlight">in</span> file:
+        clean_line = line.<span class="hl-blue">strip</span>()  <span style="color:#6b7280"># removes \n and whitespace</span>
+        <span class="hl-blue">print</span>(clean_line)</div>
+        <div class="key-points">
+          <div class="kp"><strong>Auto-close</strong>File is closed automatically when the with block ends</div>
+          <div class="kp"><strong>.strip()</strong>Removes the trailing <code>\n</code> from each line</div>
+          <div class="kp"><strong>Mode "r"</strong>Opens for reading (default). Use "w" to write, "a" to append</div>
+          <div class="kp"><strong>Best Practice</strong>Always prefer <code>with open()</code> over manual open/close</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q2 -->
+  <div class="q-block" id="b2">
+    <div class="q-head" onclick="toggle('b2')">
+      <span class="q-num-badge">Q2</span>
+      <span class="q-title">Parameter vs Argument in Functions</span>
+      <span class="q-pts">10 pts</span>
+      <span class="toggle-icon">▼</span>
+    </div>
+    <div class="q-body">
+      <div class="question-text">In the context of functions, explain the difference between a "parameter" and an "argument." Why are these necessary for writing reusable code?</div>
+      <div class="answer-section">
+        <h3>Answer</h3>
+        <p>A <strong>parameter</strong> is the placeholder variable name defined in the function signature. An <strong>argument</strong> is the actual value passed when calling the function.</p>
+        <div class="code-block"><span class="highlight">def</span> <span class="hl-blue">greet</span>(name):          <span style="color:#6b7280"># 'name' is a PARAMETER</span>
+    <span class="hl-blue">print</span>(<span class="hl-green">"Hello,"</span>, name)
+
+<span class="hl-blue">greet</span>(<span class="hl-green">"Sokha"</span>)              <span style="color:#6b7280"># "Sokha" is the ARGUMENT</span>
+<span class="hl-blue">greet</span>(<span class="hl-green">"Dara"</span>)               <span style="color:#6b7280"># "Dara" is another ARGUMENT</span></div>
+        <p>Parameters make functions <strong>reusable</strong> — you write the logic once and call it with different arguments each time, avoiding duplicated code.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q3 -->
+  <div class="q-block" id="b3">
+    <div class="q-head" onclick="toggle('b3')">
+      <span class="q-num-badge">Q3</span>
+      <span class="q-title">String Parsing — Extracting Currency Code</span>
+      <span class="q-pts">10 pts</span>
+      <span class="toggle-icon">▼</span>
+    </div>
+    <div class="q-body">
+      <div class="question-text">You have a transaction code string: <code>"DEPOSIT_2023_USD"</code>. Explain how you would extract just the currency code ("USD") using Python slicing or string methods.</div>
+      <div class="answer-section">
+        <h3>Answer</h3>
+        <p>Two approaches work well here:</p>
+        <div class="code-block">code = <span class="hl-green">"DEPOSIT_2023_USD"</span>
+
+<span style="color:#6b7280"># Method 1: split on underscore</span>
+parts = code.<span class="hl-blue">split</span>(<span class="hl-green">"_"</span>)   <span style="color:#6b7280"># ['DEPOSIT', '2023', 'USD']</span>
+currency = parts[<span class="hl-purple">2</span>]         <span style="color:#6b7280"># 'USD'</span>
+
+<span style="color:#6b7280"># Method 2: negative slicing (last 3 chars)</span>
+currency = code[<span class="hl-purple">-3</span>:]        <span style="color:#6b7280"># 'USD'</span>
+
+<span class="hl-blue">print</span>(currency)            <span style="color:#6b7280"># USD</span></div>
+        <p>Method 1 (<code>.split()</code>) is more readable and handles variable-length parts. Method 2 (<code>[-3:]</code>) is concise but only works when the currency code is always exactly 3 characters.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q4 -->
+  <div class="q-block" id="b4">
+    <div class="q-head" onclick="toggle('b4')">
+      <span class="q-num-badge">Q4</span>
+      <span class="q-title">Trace the Output — Dictionary Loop</span>
+      <span class="q-pts">10 pts</span>
+      <span class="toggle-icon">▼</span>
+    </div>
+    <div class="q-body">
+      <div class="question-text">Read the code and write exactly what will be printed. Explain step by step how the loop works.
+        <br><br><code>accounts = {"A001": 1500, "A002": 3000, "A003": 800}<br>for acc_id, balance in accounts.items():<br>&nbsp;&nbsp;&nbsp;&nbsp;if balance >= 1000:<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;print(acc_id, "- Active")<br>&nbsp;&nbsp;&nbsp;&nbsp;else:<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;print(acc_id, "- Low Balance")</code></div>
+      <div class="answer-section">
+        <h3>Output</h3>
+        <div class="trace-output"><span class="label">Console Output</span>A001 - Active
+A002 - Active
+A003 - Low Balance</div>
+        <h3>Step-by-Step Explanation</h3>
+        <p><code>.items()</code> returns key-value pairs. Each iteration unpacks them into <code>acc_id</code> and <code>balance</code>:</p>
+        <div class="key-points">
+          <div class="kp"><strong>Iteration 1</strong>acc_id="A001", balance=1500 → 1500 ≥ 1000 ✓ → prints "A001 - Active"</div>
+          <div class="kp"><strong>Iteration 2</strong>acc_id="A002", balance=3000 → 3000 ≥ 1000 ✓ → prints "A002 - Active"</div>
+          <div class="kp"><strong>Iteration 3</strong>acc_id="A003", balance=800 → 800 &lt; 1000 → prints "A003 - Low Balance"</div>
+          <div class="kp"><strong>.items()</strong>Returns (key, value) tuples, unpacked in the for loop</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q5 -->
+  <div class="q-block" id="b5">
+    <div class="q-head" onclick="toggle('b5')">
+      <span class="q-num-badge">Q5</span>
+      <span class="q-title">= Operator vs == Operator</span>
+      <span class="q-pts">10 pts</span>
+      <span class="toggle-icon">▼</span>
+    </div>
+    <div class="q-body">
+      <div class="question-text">Explain the difference between the <code>=</code> operator and the <code>==</code> operator in Python. Provide a short code example for each.</div>
+      <div class="answer-section">
+        <h3>Answer</h3>
+        <p><code>=</code> is the <strong>assignment operator</strong> — it stores a value in a variable. <code>==</code> is the <strong>equality comparison operator</strong> — it checks if two values are equal and returns <code>True</code> or <code>False</code>.</p>
+        <div class="code-block"><span style="color:#6b7280"># = Assignment: stores a value</span>
+x = <span class="hl-purple">10</span>              <span style="color:#6b7280"># x now holds the integer 10</span>
+name = <span class="hl-green">"Sokha"</span>     <span style="color:#6b7280"># name now holds the string "Sokha"</span>
+
+<span style="color:#6b7280"># == Comparison: checks equality</span>
+<span class="hl-blue">print</span>(x == <span class="hl-purple">10</span>)    <span style="color:#6b7280"># True</span>
+<span class="hl-blue">print</span>(x == <span class="hl-purple">5</span>)     <span style="color:#6b7280"># False</span>
+<span class="hl-blue">print</span>(name == <span class="hl-green">"Dara"</span>)  <span style="color:#6b7280"># False</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q6 -->
+  <div class="q-block" id="b6">
+    <div class="q-head" onclick="toggle('b6')">
+      <span class="q-num-badge">Q6</span>
+      <span class="q-title">Trace the Output — While Loop</span>
+      <span class="q-pts">10 pts</span>
+      <span class="toggle-icon">▼</span>
+    </div>
+    <div class="q-body">
+      <div class="question-text">Read the code and write what will be printed. Explain why the loop terminates.<br><br><code>balance = 50<br>while balance > 10:<br>&nbsp;&nbsp;&nbsp;&nbsp;print(balance)<br>&nbsp;&nbsp;&nbsp;&nbsp;balance = balance - 20<br>print("End")</code></div>
+      <div class="answer-section">
+        <h3>Output</h3>
+        <div class="trace-output"><span class="label">Console Output</span>50
+30
+End</div>
+        <h3>Step-by-Step Explanation</h3>
+        <div class="key-points">
+          <div class="kp"><strong>Start</strong>balance = 50. 50 > 10 is True → print 50 → balance = 30</div>
+          <div class="kp"><strong>Loop 2</strong>balance = 30. 30 > 10 is True → print 30 → balance = 10</div>
+          <div class="kp"><strong>Check</strong>balance = 10. 10 > 10 is <em>False</em> (not strictly greater) → loop ends</div>
+          <div class="kp"><strong>After loop</strong>print("End") executes normally after the while loop exits</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q7 -->
+  <div class="q-block" id="b7">
+    <div class="q-head" onclick="toggle('b7')">
+      <span class="q-num-badge">Q7</span>
+      <span class="q-title">Python Reserved Keywords</span>
+      <span class="q-pts">10 pts</span>
+      <span class="toggle-icon">▼</span>
+    </div>
+    <div class="q-body">
+      <div class="question-text">What are "reserved keywords" in Python, and why can they not be used as variable names? Give three examples and explain their purpose.</div>
+      <div class="answer-section">
+        <h3>Answer</h3>
+        <p>Reserved keywords are words that Python has given special built-in meaning to. The interpreter would misread your code if you tried to use them as variable names — it would expect them to do their special job instead.</p>
+        <div class="key-points">
+          <div class="kp"><strong>if</strong>Starts a conditional block: <code>if x > 0: print("positive")</code></div>
+          <div class="kp"><strong>for</strong>Starts an iteration loop: <code>for i in range(5): print(i)</code></div>
+          <div class="kp"><strong>return</strong>Exits a function and sends back a value: <code>return result</code></div>
+          <div class="kp"><strong>Other examples</strong><code>while, def, class, import, True, False, None, break, continue, and, or, not, in, is</code></div>
+        </div>
+        <div class="code-block"><span style="color:#f87171"># This would cause a SyntaxError:</span>
+<span class="highlight">for</span> = <span class="hl-purple">5</span>          <span style="color:#6b7280"># ❌ 'for' is a reserved keyword</span>
+<span class="highlight">if</span> = <span class="hl-green">"hello"</span>    <span style="color:#6b7280"># ❌ SyntaxError</span>
+
+<span style="color:#4ade80"># Use descriptive non-keyword names instead:</span>
+loop_count = <span class="hl-purple">5</span>   <span style="color:#6b7280"># ✓ valid</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q8 -->
+  <div class="q-block" id="b8">
+    <div class="q-head" onclick="toggle('b8')">
+      <span class="q-num-badge">Q8</span>
+      <span class="q-title">List vs Dictionary</span>
+      <span class="q-pts">10 pts</span>
+      <span class="toggle-icon">▼</span>
+    </div>
+    <div class="q-body">
+      <div class="question-text">Explain the difference between a list and a dictionary in Python. When would you use each in a banking application? Provide a short code example for each.</div>
+      <div class="answer-section">
+        <h3>Answer</h3>
+        <p>A <strong>list</strong> is an ordered sequence accessed by numeric index (0, 1, 2…). A <strong>dictionary</strong> is an unordered collection of key-value pairs accessed by a named key.</p>
+        <div class="code-block"><span style="color:#6b7280"># LIST — ordered sequence, accessed by index</span>
+<span style="color:#6b7280"># Use for: transaction history, list of amounts</span>
+transactions = [<span class="hl-purple">5000</span>, <span class="hl-purple">-2000</span>, <span class="hl-purple">3500</span>, <span class="hl-purple">-500</span>]
+<span class="hl-blue">print</span>(transactions[<span class="hl-purple">0</span>])   <span style="color:#6b7280"># 5000 (first transaction)</span>
+
+<span style="color:#6b7280"># DICTIONARY — key-value pairs, accessed by key</span>
+<span style="color:#6b7280"># Use for: account record with named fields</span>
+account = {
+    <span class="hl-green">"name"</span>: <span class="hl-green">"Dara"</span>,
+    <span class="hl-green">"balance"</span>: <span class="hl-purple">3000</span>,
+    <span class="hl-green">"type"</span>: <span class="hl-green">"savings"</span>
+}
+<span class="hl-blue">print</span>(account[<span class="hl-green">"balance"</span>])  <span style="color:#6b7280"># 3000</span></div>
+        <div class="key-points">
+          <div class="kp"><strong>Use a List when</strong>You have a sequence of similar items (amounts, names, dates) with no labels</div>
+          <div class="kp"><strong>Use a Dict when</strong>Each item has named properties — like a full account record</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q9 -->
+  <div class="q-block" id="b9">
+    <div class="q-head" onclick="toggle('b9')">
+      <span class="q-num-badge">Q9</span>
+      <span class="q-title">List vs Tuple — Python Data Structures</span>
+      <span class="q-pts">10 pts</span>
+      <span class="toggle-icon">▼</span>
+    </div>
+    <div class="q-body">
+      <div class="question-text">Explain the fundamental difference between a list and a tuple in Python. Provide an example of a situation where you would prefer using a tuple over a list.</div>
+      <div class="answer-section">
+        <h3>Answer</h3>
+        <p>A <strong>list</strong> is <em>mutable</em> — you can add, remove, or change items after creation. A <strong>tuple</strong> is <em>immutable</em> — once created, its contents cannot be modified. Tuples are slightly faster and clearly signal that the data is fixed and should not change.</p>
+        <div class="code-block"><span style="color:#6b7280"># LIST — mutable, can change</span>
+currencies = [<span class="hl-green">"USD"</span>, <span class="hl-green">"EUR"</span>, <span class="hl-green">"GBP"</span>]
+currencies.<span class="hl-blue">append</span>(<span class="hl-green">"JPY"</span>)       <span style="color:#6b7280"># ✓ works fine</span>
+
+<span style="color:#6b7280"># TUPLE — immutable, fixed record</span>
+exchange_rate = (<span class="hl-green">"USD"</span>, <span class="hl-purple">4100</span>)    <span style="color:#6b7280"># currency + rate pair</span>
+<span style="color:#6b7280"># exchange_rate[1] = 4200       # ❌ TypeError: tuples are immutable</span>
+
+<span style="color:#6b7280"># Good use case: customer record as fixed data</span>
+customer = (<span class="hl-green">"Sokha"</span>, <span class="hl-green">"ACC-001"</span>, <span class="hl-purple">5000</span>)
+name, acc_id, balance = customer   <span style="color:#6b7280"># tuple unpacking</span></div>
+        <p>Prefer a tuple when the data represents a fixed record — like a <code>(currency_code, rate)</code> pair read from a config file, GPS coordinates, or a database row that should not be accidentally modified.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="nav-bottom">
+    <a href="index.html" class="btn-nav btn-prev">← Section A</a>
+    <a href="section-c.html" class="btn-nav btn-next">Section C →</a>
+  </div>
+</div>
+
+<script>
+function toggle(id) {
+  const el = document.getElementById(id);
+  el.classList.toggle('open');
+}
+let allOpen = false;
+function toggleAll() {
+  const blocks = document.querySelectorAll('.q-block');
+  allOpen = !allOpen;
+  blocks.forEach(b => allOpen ? b.classList.add('open') : b.classList.remove('open'));
+  document.querySelector('.btn-expand-all').textContent = allOpen ? 'Collapse all' : 'Expand all';
+}
+</script>
+</body>
+</html>

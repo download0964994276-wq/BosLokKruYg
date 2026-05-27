@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Section C — Code Exercises</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #0a0a0f;
+    --surface: #13131a;
+    --surface2: #1c1c26;
+    --border: rgba(255,255,255,0.07);
+    --border2: rgba(255,255,255,0.14);
+    --accent: #10b981;
+    --accent2: #34d399;
+    --text: #f0f0ff;
+    --muted: rgba(240,240,255,0.45);
+    --mono: 'DM Mono', monospace;
+    --sans: 'DM Sans', sans-serif;
+    --display: 'Syne', sans-serif;
+  }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg); color: var(--text);
+    font-family: var(--sans); min-height: 100vh;
+  }
+  body::before {
+    content: ''; position: fixed; inset: 0;
+    background-image:
+      linear-gradient(rgba(16,185,129,0.025) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(16,185,129,0.025) 1px, transparent 1px);
+    background-size: 40px 40px; pointer-events: none; z-index: 0;
+  }
+  .header {
+    position: relative; z-index: 10;
+    padding: 2rem 2rem 0; display: flex; align-items: center; justify-content: space-between;
+  }
+  .logo { font-family: var(--display); font-weight: 800; font-size: 1.1rem; letter-spacing: -0.02em; color: var(--text); display: flex; align-items: center; gap: 10px; }
+  .logo-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 12px var(--accent); }
+  .nav-links { display: flex; gap: 6px; list-style: none; }
+  .nav-links a { color: var(--muted); text-decoration: none; font-size: 0.85rem; padding: 6px 14px; border-radius: 99px; border: 1px solid transparent; transition: all 0.2s; }
+  .nav-links a:hover, .nav-links a.active { color: var(--text); border-color: var(--border2); background: var(--surface2); }
+  .nav-links a.active { color: var(--accent2); }
+
+  .hero { position: relative; z-index: 5; padding: 4rem 2rem 3rem; max-width: 900px; margin: 0 auto; text-align: center; }
+  .section-badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: rgba(16,185,129,0.12); border: 1px solid rgba(16,185,129,0.3);
+    border-radius: 99px; padding: 5px 14px; font-size: 0.75rem;
+    font-family: var(--mono); color: var(--accent2); letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 1.5rem;
+  }
+  .hero h1 { font-family: var(--display); font-size: clamp(2rem, 5vw, 3.2rem); font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; margin-bottom: 1rem; }
+  .hero h1 span { background: linear-gradient(135deg, #10b981, #34d399, #6ee7b7); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+  .hero p { color: var(--muted); font-size: 0.95rem; line-height: 1.7; max-width: 500px; margin: 0 auto; }
+
+  .content { position: relative; z-index: 5; max-width: 900px; margin: 0 auto; padding: 0 2rem 5rem; }
+
+  .expand-all { display: flex; justify-content: flex-end; margin-bottom: 1rem; }
+  .btn-expand-all { font-family: var(--mono); font-size: 0.75rem; color: var(--muted); background: transparent; border: 1px solid var(--border); border-radius: 6px; padding: 5px 12px; cursor: pointer; transition: all 0.2s; }
+  .btn-expand-all:hover { color: var(--text); border-color: var(--border2); }
+
+  .q-block { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; margin-bottom: 1.5rem; overflow: hidden; transition: border-color 0.2s; }
+  .q-block:hover { border-color: var(--border2); }
+
+  .q-head { display: flex; align-items: center; gap: 14px; padding: 1.25rem 1.5rem; cursor: pointer; user-select: none; }
+  .q-num-badge { font-family: var(--mono); font-size: 0.72rem; font-weight: 500; background: rgba(16,185,129,0.15); color: var(--accent2); border: 1px solid rgba(16,185,129,0.3); border-radius: 6px; padding: 4px 10px; white-space: nowrap; flex-shrink: 0; }
+  .q-title { font-size: 0.95rem; font-weight: 500; color: var(--text); flex: 1; line-height: 1.4; }
+  .q-pts { font-family: var(--mono); font-size: 0.72rem; color: var(--muted); white-space: nowrap; }
+  .toggle-icon { font-size: 1rem; color: var(--muted); transition: transform 0.3s; width: 20px; text-align: center; flex-shrink: 0; }
+  .q-block.open .toggle-icon { transform: rotate(180deg); }
+
+  .q-body { display: none; padding: 0 1.5rem 1.5rem; border-top: 1px solid var(--border); }
+  .q-block.open .q-body { display: block; }
+
+  .question-text { background: var(--surface2); border-radius: 10px; padding: 1rem 1.25rem; margin: 1.25rem 0 1rem; font-size: 0.875rem; color: var(--muted); line-height: 1.65; border-left: 3px solid rgba(16,185,129,0.4); }
+
+  .answer-section h3 { font-family: var(--display); font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--accent2); margin-bottom: 0.75rem; margin-top: 1.25rem; }
+  .answer-section p { font-size: 0.875rem; line-height: 1.75; color: rgba(240,240,255,0.8); margin-bottom: 0.75rem; }
+
+  .code-block {
+    background: #050508; border: 1px solid var(--border2); border-radius: 10px;
+    overflow: hidden; margin: 0.75rem 0;
+  }
+  .code-toolbar {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 8px 14px; background: #0d0d14; border-bottom: 1px solid var(--border);
+  }
+  .code-lang { font-family: var(--mono); font-size: 0.68rem; color: var(--accent2); letter-spacing: 0.08em; text-transform: uppercase; }
+  .copy-btn { font-family: var(--mono); font-size: 0.68rem; color: var(--muted); background: transparent; border: none; cursor: pointer; transition: color 0.2s; padding: 0; }
+  .copy-btn:hover { color: var(--text); }
+  .code-content { padding: 1rem 1.25rem; font-family: var(--mono); font-size: 0.8rem; color: #c4baff; overflow-x: auto; line-height: 1.8; white-space: pre; }
+
+  .output-block { background: #050508; border: 1px solid rgba(16,185,129,0.25); border-radius: 10px; overflow: hidden; margin: 0.75rem 0; }
+  .output-toolbar { display: flex; align-items: center; gap: 8px; padding: 8px 14px; background: rgba(16,185,129,0.06); border-bottom: 1px solid rgba(16,185,129,0.15); }
+  .output-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+  .output-label { font-family: var(--mono); font-size: 0.68rem; color: var(--accent2); letter-spacing: 0.08em; text-transform: uppercase; }
+  .output-content { padding: 0.85rem 1.25rem; font-family: var(--mono); font-size: 0.82rem; color: #6ee7b7; line-height: 1.8; white-space: pre; }
+
+  .highlight { color: #f59e0b; }
+  .hl-green { color: #4ade80; }
+  .hl-purple { color: #c084fc; }
+  .hl-blue { color: #60a5fa; }
+  .hl-comment { color: #4b5563; }
+
+  code { font-family: var(--mono); font-size: 0.85em; background: rgba(16,185,129,0.12); color: var(--accent2); border-radius: 4px; padding: 1px 6px; }
+
+  .note-box { background: rgba(16,185,129,0.06); border: 1px solid rgba(16,185,129,0.2); border-radius: 8px; padding: 0.75rem 1rem; margin-top: 0.75rem; font-size: 0.82rem; color: rgba(240,240,255,0.7); line-height: 1.6; }
+  .note-box strong { color: var(--accent2); }
+
+  .nav-bottom { display: flex; justify-content: space-between; align-items: center; padding-top: 2rem; }
+  .btn-nav { padding: 0.65rem 1.4rem; border-radius: 8px; font-family: var(--display); font-size: 0.85rem; font-weight: 600; cursor: pointer; text-decoration: none; transition: all 0.2s; display: inline-flex; align-items: center; gap: 6px; }
+  .btn-prev { background: transparent; color: var(--text); border: 1px solid var(--border2); }
+  .btn-prev:hover { background: var(--surface2); }
+  .btn-next { background: var(--accent); color: #000; border: none; }
+  .btn-next:hover { background: var(--accent2); }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="logo"><div class="logo-dot"></div>PyQuiz</div>
+  <nav><ul class="nav-links">
+    <li><a href="index.html">Section A</a></li>
+    <li><a href="section-b.html">Section B</a></li>
+    <li><a href="section-c.html" class="active">Section C</a></li>
+  </ul></nav>
+</header>
+
+<div class="hero">
+  <div class="section-badge">Section C</div>
+  <h1>Code<br><span>Exercises</span></h1>
+  <p>9 programming exercises worth 90 points total. Full working solutions with expected output for each.</p>
+</div>
+
+<div class="content">
+  <div class="expand-all">
+    <button class="btn-expand-all" onclick="toggleAll()">Expand all</button>
+  </div>
+
+  <!-- C1 -->
+  <div class="q-block" id="c1">
+    <div class="q-head" onclick="toggle('c1')">
+      <span class="q-num-badge">C1</span>
+      <span class="q-title">Currency Exchange Calculator using Dictionary</span>
+      <span class="q-pts">10 pts</span>
+      <span class="toggle-icon">▼</span>
+    </div>
+    <div class="q-body">
+      <div class="question-text">Create a dictionary with USD=4100, EUR=4500, THB=120, JPY=32 (to KHR). Ask the user for a currency code and amount. Print the equivalent in KHR. Print "Currency not supported." if not found.</div>
+      <div class="answer-section">
+        <h3>Solution</h3>
+        <div class="code-block">
+          <div class="code-toolbar"><span class="code-lang">Python</span><button class="copy-btn" onclick="copyCode(this)">copy</button></div>
+          <div class="code-content"><span class="hl-comment"># Currency exchange rates to KHR</span>
+exchange_rates = {
+    <span class="hl-green">"USD"</span>: <span class="hl-purple">4100</span>,
+    <span class="hl-green">"EUR"</span>: <span class="hl-purple">4500</span>,
+    <span class="hl-green">"THB"</span>: <span class="hl-purple">120</span>,
+    <span class="hl-green">"JPY"</span>: <span class="hl-purple">32</span>
+}
+
+currency = <span class="hl-blue">input</span>(<span class="hl-green">"Enter currency code: "</span>).<span class="hl-blue">upper</span>()
+amount = <span class="hl-blue">float</span>(<span class="hl-blue">input</span>(<span class="hl-green">"Enter amount: "</span>))
+
+<span class="highlight">if</span> currency <span class="highlight">in</span> exchange_rates:
+    khr = amount * exchange_rates[currency]
+    <span class="hl-blue">print</span>(f<span class="hl-green">"Amount in KHR: {khr}"</span>)
+<span class="highlight">else</span>:
+    <span class="hl-blue">print</span>(<span class="hl-green">"Currency not supported."</span>)</div>
+        </div>
+        <h3>Expected Output</h3>
+        <div class="output-block">
+          <div class="output-toolbar"><div class="output-dot"></div><span class="output-label">Console</span></div>
+          <div class="output-content">Enter currency code: USD
+Enter amount: 100
+Amount in KHR: 410000.0</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- C2 -->
+  <div class="q-block" id="c2">
+    <div class="q-head" onclick="toggle('c2')">
+      <span class="q-num-badge">C2</span>
+      <span class="q-title">Transaction Log File Reader</span>
+      <span class="q-pts">10 pts</span>
+      <span class="toggle-icon">▼</span>
+    </div>
+    <div class="q-body">
+      <div class="question-text">Read "transactions.txt" (each line: date,type,amount). Calculate and print the total of all amounts and the number of transactions.</div>
+      <div class="answer-section">
+        <h3>Solution</h3>
+        <div class="code-block">
+          <div class="code-toolbar"><span class="code-lang">Python</span><button class="copy-btn" onclick="copyCode(this)">copy</button></div>
+          <div class="code-content">total = <span class="hl-purple">0</span>
+count = <span class="hl-purple">0</span>
+
+<span class="highlight">with</span> <span class="hl-blue">open</span>(<span class="hl-green">"transactions.txt"</span>, <span class="hl-green">"r"</span>) <span class="highlight">as</span> file:
+    <span class="highlight">for</span> line <span class="highlight">in</span> file:
+        parts = line.<span class="hl-blue">strip</span>().<span class="hl-blue">split</span>(<span class="hl-green">","</span>)
+        amount = <span class="hl-blue">float</span>(parts[<span class="hl-purple">2</span>])   <span class="hl-comment"># third value</span>
+        total += amount
+        count += <span class="hl-purple">1</span>
+
+<span class="hl-blue">print</span>(f<span class="hl-green">"Total amount: {total}"</span>)
+<span class="hl-blue">print</span>(f<span class="hl-green">"Number of transactions: {count}"</span>)</div>
+        </div>
+        <h3>Expected Output</h3>
+        <div class="output-block">
+          <div class="output-toolbar"><div class="output-dot"></div><span class="output-label">Console</span></div>
+          <div class="output-content">Total amount: 10500.0
+Number of transactions: 3</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- C3 -->
+  <div class="q-block" id="c3">
+    <div class="q-head" onclick="toggle('c3')">
+      <span class="q-num-badge">C3</span>
+      <span class="q-title">Grade Converter</span>
+      <span class="q-pts">10 pts</span>
+      <span class="toggle-icon">▼</span>
+    </div>
+    <div class="q-body">
+      <div class="question-text">Ask for an exam score. Convert to letter grade: A (≥90), B (80–89), C (70–79), D (60–69), E (50–59), F (below 50). Print the score with the grade.</div>
+      <div class="answer-section">
+        <h3>Solution</h3>
+        <div class="code-block">
+          <div class="code-toolbar"><span class="code-lang">Python</span><button class="copy-btn" onclick="copyCode(this)">copy</button></div>
+          <div class="code-content">score = <span class="hl-blue">int</span>(<span class="hl-blue">input</span>(<span class="hl-green">"Enter your exam score: "</span>))
+
+<span class="highlight">if</span> score >= <span class="hl-purple">90</span>:
+    grade = <span class="hl-green">"A"</span>
+<span class="highlight">elif</span> score >= <span class="hl-purple">80</span>:
+    grade = <span class="hl-green">"B"</span>
+<span class="highlight">elif</span> score >= <span class="hl-purple">70</span>:
+    grade = <span class="hl-green">"C"</span>
+<span class="highlight">elif</span> score >= <span class="hl-purple">60</span>:
+    grade = <span class="hl-green">"D"</span>
+<span class="highlight">elif</span> score >= <span class="hl-purple">50</span>:
+    grade = <span class="hl-green">"E"</span>
+<span class="highlight">else</span>:
+    grade = <span class="hl-green">"F"</span>
+
+<span class="hl-blue">print</span>(f<span class="hl-green">"Score: {score} | Grade: {grade}"</span>)</div>
+        </div>
+        <h3>Expected Output</h3>
+        <div class="output-block">
+          <div class="output-toolbar"><div class="output-dot"></div><span class="output-label">Console</span></div>
+          <div class="output-content">Enter your exam score: 85
+Score: 85 | Grade: B</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- C4 -->
+  <div class="q-block" id="c4">
+    <div class="q-head" onclick="toggle('c4')">
+      <span class="q-num-badge">C4</span>
+      <span class="q-title">Customer Account Report using Lists and Tuples</span>
+      <span class="q-pts">10 pts</span>
+      <span class="toggle-icon">▼</span>
+    </div>
+    <div class="q-body">
+      <div class="question-text">Given a list of <code>(name, balance)</code> tuples, find the highest balance customer, lowest balance customer, and calculate the average balance.</div>
+      <div class="answer-section">
+        <h3>Solution</h3>
+        <div class="code-block">
+          <div class="code-toolbar"><span class="code-lang">Python</span><button class="copy-btn" onclick="copyCode(this)">copy</button></div>
+          <div class="code-content">customers = [
+    (<span class="hl-green">"Sokha"</span>, <span class="hl-purple">2500</span>),
+    (<span class="hl-green">"Dara"</span>, <span class="hl-purple">800</span>),
+    (<span class="hl-green">"Chenda"</span>, <span class="hl-purple">15000</span>),
+    (<span class="hl-green">"Bopha"</span>, <span class="hl-purple">300</span>),
+    (<span class="hl-green">"Mony"</span>, <span class="hl-purple">5000</span>)
+]
+
+highest = <span class="hl-blue">max</span>(customers, key=<span class="highlight">lambda</span> c: c[<span class="hl-purple">1</span>])
+lowest  = <span class="hl-blue">min</span>(customers, key=<span class="highlight">lambda</span> c: c[<span class="hl-purple">1</span>])
+average = <span class="hl-blue">sum</span>(c[<span class="hl-purple">1</span>] <span class="highlight">for</span> c <span class="highlight">in</span> customers) / <span class="hl-blue">len</span>(customers)
+
+<span class="hl-blue">print</span>(f<span class="hl-green">"Highest: {highest[0]} - {highest[1]}"</span>)
+<span class="hl-blue">print</span>(f<span class="hl-green">"Lowest: {lowest[0]} - {lowest[1]}"</span>)
+<span class="hl-blue">print</span>(f<span class="hl-green">"Average balance: {average}"</span>)</div>
+        </div>
+        <h3>Expected Output</h3>
+        <div class="output-block">
+          <div class="output-toolbar"><div class="output-dot"></div><span class="output-label">Console</span></div>
+          <div class="output-content">Highest: Chenda - 15000
+Lowest: Bopha - 300
+Average balance: 4720.0</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- C5 -->
+  <div class="q-block" id="c5">
+    <div class="q-head" onclick="toggle('c5')">
+      <span class="q-num-badge">C5</span>
+      <span class="q-title">Loan Repayment Schedule</span>
+      <span class="q-pts">10 pts</span>
+      <span class="toggle-icon">▼</span>
+    </div>
+    <div class="q-body">
+      <div class="question-text">Print a 6-month repayment schedule with a fixed $200 monthly payment. Print "Loan fully repaid." after the loop.</div>
+      <div class="answer-section">
+        <h3>Solution</h3>
+        <div class="code-block">
+          <div class="code-toolbar"><span class="code-lang">Python</span><button class="copy-btn" onclick="copyCode(this)">copy</button></div>
+          <div class="code-content">monthly_payment = <span class="hl-purple">200</span>
+
+<span class="highlight">for</span> month <span class="highlight">in</span> <span class="hl-blue">range</span>(<span class="hl-purple">1</span>, <span class="hl-purple">7</span>):
+    <span class="hl-blue">print</span>(f<span class="hl-green">"Month {month}: Paid ${monthly_payment}"</span>)
+
+<span class="hl-blue">print</span>(<span class="hl-green">"Loan fully repaid."</span>)</div>
+        </div>
+        <h3>Expected Output</h3>
+        <div class="output-block">
+          <div class="output-toolbar"><div class="output-dot"></div><span class="output-label">Console</span></div>
+          <div class="output-content">Month 1: Paid $200
+Month 2: Paid $200
+Month 3: Paid $200
+Month 4: Paid $200
+Month 5: Paid $200
+Month 6: Paid $200
+Loan fully repaid.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- C6 -->
+  <div class="q-block" id="c6">
+    <div class="q-head" onclick="toggle('c6')">
+      <span class="q-num-badge">C6</span>
+      <span class="q-title">Simple Interest Calculator with Validation</span>
+      <span class="q-pts">10 pts</span>
+      <span class="toggle-icon">▼</span>
+    </div>
+    <div class="q-body">
+      <div class="question-text">Calculate Simple Interest using I = P × R × T. Prompt the user for Principal, Rate, and Time. Include data validation to ensure all inputs are numeric.</div>
+      <div class="answer-section">
+        <h3>Solution</h3>
+        <div class="code-block">
+          <div class="code-toolbar"><span class="code-lang">Python</span><button class="copy-btn" onclick="copyCode(this)">copy</button></div>
+          <div class="code-content"><span class="highlight">while</span> <span class="hl-purple">True</span>:
+    <span class="highlight">try</span>:
+        P = <span class="hl-blue">float</span>(<span class="hl-blue">input</span>(<span class="hl-green">"Enter Principal (P): "</span>))
+        R = <span class="hl-blue">float</span>(<span class="hl-blue">input</span>(<span class="hl-green">"Enter Rate (R): "</span>))
+        T = <span class="hl-blue">float</span>(<span class="hl-blue">input</span>(<span class="hl-green">"Enter Time in years (T): "</span>))
+        <span class="highlight">break</span>
+    <span class="highlight">except</span> <span class="hl-blue">ValueError</span>:
+        <span class="hl-blue">print</span>(<span class="hl-green">"Invalid input. Please enter numeric values only."</span>)
+
+interest = P * R * T
+<span class="hl-blue">print</span>(f<span class="hl-green">"Simple Interest: {interest}"</span>)</div>
+        </div>
+        <h3>Expected Output</h3>
+        <div class="output-block">
+          <div class="output-toolbar"><div class="output-dot"></div><span class="output-label">Console</span></div>
+          <div class="output-content">Enter Principal (P): 1000
+Enter Rate (R): 0.05
+Enter Time in years (T): 3
+Simple Interest: 150.0</div>
+        </div>
+        <div class="note-box"><strong>Validation note:</strong> The <code>try/except ValueError</code> catches non-numeric input. The <code>while True</code> loop keeps asking until valid numbers are entered.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- C7 -->
+  <div class="q-block" id="c7">
+    <div class="q-head" onclick="toggle('c7')">
+      <span class="q-num-badge">C7</span>
+      <span class="q-title">Function for Interest Calculation</span>
+      <span class="q-pts">10 pts</span>
+      <span class="toggle-icon">▼</span>
+    </div>
+    <div class="q-body">
+      <div class="question-text">Define a function <code>calculate_interest(principal, rate)</code> that returns <code>principal * rate</code>. Call it with principal=$1000 and rate=0.05, then print the result.</div>
+      <div class="answer-section">
+        <h3>Solution</h3>
+        <div class="code-block">
+          <div class="code-toolbar"><span class="code-lang">Python</span><button class="copy-btn" onclick="copyCode(this)">copy</button></div>
+          <div class="code-content"><span class="highlight">def</span> <span class="hl-blue">calculate_interest</span>(principal, rate):
+    <span class="hl-comment">"""Calculate interest: principal multiplied by rate."""</span>
+    <span class="highlight">return</span> principal * rate
+
+
+<span class="hl-comment"># Call the function with principal=1000, rate=0.05</span>
+result = <span class="hl-blue">calculate_interest</span>(<span class="hl-purple">1000</span>, <span class="hl-purple">0.05</span>)
+<span class="hl-blue">print</span>(f<span class="hl-green">"Interest: {result}"</span>)</div>
+        </div>
+        <h3>Expected Output</h3>
+        <div class="output-block">
+          <div class="output-toolbar"><div class="output-dot"></div><span class="output-label">Console</span></div>
+          <div class="output-content">Interest: 50.0</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- C8 -->
+  <div class="q-block" id="c8">
+    <div class="q-head" onclick="toggle('c8')">
+      <span class="q-num-badge">C8</span>
+      <span class="q-title">Count Female Students Outside Phnom Penh</span>
+      <span class="q-pts">10 pts</span>
+      <span class="toggle-icon">▼</span>
+    </div>
+    <div class="q-body">
+      <div class="question-text">Using a dictionary of 5 student records (name, gender, province), count how many Female students live outside "Phnom Penh".</div>
+      <div class="answer-section">
+        <h3>Solution</h3>
+        <div class="code-block">
+          <div class="code-toolbar"><span class="code-lang">Python</span><button class="copy-btn" onclick="copyCode(this)">copy</button></div>
+          <div class="code-content">students = {
+    <span class="hl-purple">1</span>: {<span class="hl-green">"name"</span>: <span class="hl-green">"Sreymom"</span>, <span class="hl-green">"gender"</span>: <span class="hl-green">"Female"</span>, <span class="hl-green">"province"</span>: <span class="hl-green">"Siem Reap"</span>},
+    <span class="hl-purple">2</span>: {<span class="hl-green">"name"</span>: <span class="hl-green">"Dara"</span>,    <span class="hl-green">"gender"</span>: <span class="hl-green">"Male"</span>,   <span class="hl-green">"province"</span>: <span class="hl-green">"Phnom Penh"</span>},
+    <span class="hl-purple">3</span>: {<span class="hl-green">"name"</span>: <span class="hl-green">"Chenda"</span>,  <span class="hl-green">"gender"</span>: <span class="hl-green">"Female"</span>, <span class="hl-green">"province"</span>: <span class="hl-green">"Kampot"</span>},
+    <span class="hl-purple">4</span>: {<span class="hl-green">"name"</span>: <span class="hl-green">"Bopha"</span>,   <span class="hl-green">"gender"</span>: <span class="hl-green">"Female"</span>, <span class="hl-green">"province"</span>: <span class="hl-green">"Phnom Penh"</span>},
+    <span class="hl-purple">5</span>: {<span class="hl-green">"name"</span>: <span class="hl-green">"Ratana"</span>,  <span class="hl-green">"gender"</span>: <span class="hl-green">"Female"</span>, <span class="hl-green">"province"</span>: <span class="hl-green">"Battambang"</span>},
+}
+
+count = <span class="hl-purple">0</span>
+<span class="highlight">for</span> student <span class="highlight">in</span> students.<span class="hl-blue">values</span>():
+    <span class="highlight">if</span> student[<span class="hl-green">"gender"</span>] == <span class="hl-green">"Female"</span> <span class="highlight">and</span> student[<span class="hl-green">"province"</span>] != <span class="hl-green">"Phnom Penh"</span>:
+        count += <span class="hl-purple">1</span>
+
+<span class="hl-blue">print</span>(f<span class="hl-green">"Female students outside Phnom Penh: {count}"</span>)</div>
+        </div>
+        <h3>Expected Output</h3>
+        <div class="output-block">
+          <div class="output-toolbar"><div class="output-dot"></div><span class="output-label">Console</span></div>
+          <div class="output-content">Female students outside Phnom Penh: 3</div>
+        </div>
+        <div class="note-box"><strong>Logic:</strong> Sreymom (Siem Reap ✓), Chenda (Kampot ✓), Ratana (Battambang ✓) = 3 matches. Bopha is Female but in Phnom Penh, so excluded.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- C9 -->
+  <div class="q-block" id="c9">
+    <div class="q-head" onclick="toggle('c9')">
+      <span class="q-num-badge">C9</span>
+      <span class="q-title">ATM Withdrawal Logic</span>
+      <span class="q-pts">10 pts</span>
+      <span class="toggle-icon">▼</span>
+    </div>
+    <div class="q-body">
+      <div class="question-text">Set <code>account_balance = 500</code>. Ask for a withdrawal amount. If withdrawal > balance, print "Insufficient funds." Otherwise subtract and print the new balance.</div>
+      <div class="answer-section">
+        <h3>Solution</h3>
+        <div class="code-block">
+          <div class="code-toolbar"><span class="code-lang">Python</span><button class="copy-btn" onclick="copyCode(this)">copy</button></div>
+          <div class="code-content">account_balance = <span class="hl-purple">500</span>
+
+withdrawal_amount = <span class="hl-blue">float</span>(<span class="hl-blue">input</span>(<span class="hl-green">"Enter withdrawal amount: "</span>))
+
+<span class="highlight">if</span> withdrawal_amount > account_balance:
+    <span class="hl-blue">print</span>(<span class="hl-green">"Insufficient funds."</span>)
+<span class="highlight">else</span>:
+    account_balance -= withdrawal_amount
+    <span class="hl-blue">print</span>(f<span class="hl-green">"Transaction successful. New balance: {account_balance}"</span>)</div>
+        </div>
+        <h3>Expected Output (success)</h3>
+        <div class="output-block">
+          <div class="output-toolbar"><div class="output-dot"></div><span class="output-label">Console — Success</span></div>
+          <div class="output-content">Enter withdrawal amount: 200
+Transaction successful. New balance: 300.0</div>
+        </div>
+        <h3>Expected Output (insufficient funds)</h3>
+        <div class="output-block">
+          <div class="output-toolbar"><div class="output-dot"></div><span class="output-label">Console — Failure</span></div>
+          <div class="output-content">Enter withdrawal amount: 600
+Insufficient funds.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="nav-bottom">
+    <a href="section-b.html" class="btn-nav btn-prev">← Section B</a>
+    <a href="index.html" class="btn-nav btn-next">Back to Quiz ↺</a>
+  </div>
+</div>
+
+<script>
+function toggle(id) {
+  document.getElementById(id).classList.toggle('open');
+}
+let allOpen = false;
+function toggleAll() {
+  const blocks = document.querySelectorAll('.q-block');
+  allOpen = !allOpen;
+  blocks.forEach(b => allOpen ? b.classList.add('open') : b.classList.remove('open'));
+  document.querySelector('.btn-expand-all').textContent = allOpen ? 'Collapse all' : 'Expand all';
+}
+function copyCode(btn) {
+  const pre = btn.closest('.code-block').querySelector('.code-content');
+  const text = pre.innerText;
+  navigator.clipboard.writeText(text).then(() => {
+    btn.textContent = 'copied!';
+    setTimeout(() => btn.textContent = 'copy', 2000);
+  });
+}
+</script>
+</body>
+</html>

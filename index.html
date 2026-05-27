@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Python Programming Quiz</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0a0a0f;
+    --surface: #13131a;
+    --surface2: #1c1c26;
+    --border: rgba(255,255,255,0.07);
+    --border2: rgba(255,255,255,0.14);
+    --accent: #7c6dfa;
+    --accent2: #a599ff;
+    --green: #4ade80;
+    --red: #f87171;
+    --text: #f0f0ff;
+    --muted: rgba(240,240,255,0.45);
+    --mono: 'DM Mono', monospace;
+    --sans: 'DM Sans', sans-serif;
+    --display: 'Syne', sans-serif;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* BG grid */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(124,109,250,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(124,109,250,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* HEADER */
+  .header {
+    position: relative;
+    z-index: 10;
+    padding: 2rem 2rem 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .logo {
+    font-family: var(--display);
+    font-weight: 800;
+    font-size: 1.1rem;
+    letter-spacing: -0.02em;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .logo-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 12px var(--accent);
+  }
+
+  .nav-links {
+    display: flex;
+    gap: 6px;
+    list-style: none;
+  }
+
+  .nav-links a {
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 0.85rem;
+    padding: 6px 14px;
+    border-radius: 99px;
+    border: 1px solid transparent;
+    transition: all 0.2s;
+    font-family: var(--sans);
+  }
+
+  .nav-links a:hover,
+  .nav-links a.active {
+    color: var(--text);
+    border-color: var(--border2);
+    background: var(--surface2);
+  }
+
+  .nav-links a.active {
+    color: var(--accent2);
+  }
+
+  /* HERO */
+  .hero {
+    position: relative;
+    z-index: 5;
+    padding: 4rem 2rem 3rem;
+    max-width: 760px;
+    margin: 0 auto;
+    text-align: center;
+  }
+
+  .section-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(124,109,250,0.12);
+    border: 1px solid rgba(124,109,250,0.3);
+    border-radius: 99px;
+    padding: 5px 14px;
+    font-size: 0.75rem;
+    font-family: var(--mono);
+    color: var(--accent2);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 1.5rem;
+  }
+
+  .hero h1 {
+    font-family: var(--display);
+    font-size: clamp(2.2rem, 5vw, 3.5rem);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1.08;
+    margin-bottom: 1rem;
+  }
+
+  .hero h1 span {
+    background: linear-gradient(135deg, #7c6dfa, #a599ff, #c4baff);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .hero p {
+    color: var(--muted);
+    font-size: 1rem;
+    line-height: 1.7;
+    max-width: 480px;
+    margin: 0 auto 2.5rem;
+  }
+
+  .stats-row {
+    display: flex;
+    justify-content: center;
+    gap: 2rem;
+    margin-bottom: 2.5rem;
+  }
+
+  .stat {
+    text-align: center;
+  }
+
+  .stat-num {
+    font-family: var(--display);
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: var(--accent2);
+  }
+
+  .stat-lbl {
+    font-size: 0.75rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-top: 2px;
+  }
+
+  /* PROGRESS */
+  .progress-container {
+    position: relative;
+    z-index: 5;
+    max-width: 700px;
+    margin: 0 auto;
+    padding: 0 2rem;
+    margin-bottom: 2rem;
+  }
+
+  .progress-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+
+  .progress-label {
+    font-size: 0.78rem;
+    color: var(--muted);
+    font-family: var(--mono);
+  }
+
+  .progress-track {
+    height: 4px;
+    background: var(--surface2);
+    border-radius: 99px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    border-radius: 99px;
+    transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    width: 0%;
+  }
+
+  /* QUIZ CARD */
+  .quiz-container {
+    position: relative;
+    z-index: 5;
+    max-width: 700px;
+    margin: 0 auto;
+    padding: 0 2rem 4rem;
+  }
+
+  .q-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+    animation: cardIn 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  @keyframes cardIn {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .q-header {
+    padding: 1.5rem 1.75rem 1.25rem;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .q-num {
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    padding-top: 3px;
+  }
+
+  .q-pts-badge {
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    background: rgba(124,109,250,0.15);
+    color: var(--accent2);
+    border: 1px solid rgba(124,109,250,0.25);
+    border-radius: 99px;
+    padding: 3px 10px;
+    white-space: nowrap;
+  }
+
+  .q-body {
+    padding: 1.75rem;
+  }
+
+  .q-text {
+    font-size: 1rem;
+    line-height: 1.65;
+    color: var(--text);
+    margin-bottom: 1.25rem;
+    font-weight: 400;
+  }
+
+  .q-code {
+    background: #0d0d14;
+    border: 1px solid var(--border2);
+    border-radius: 10px;
+    padding: 1rem 1.25rem;
+    font-family: var(--mono);
+    font-size: 0.82rem;
+    color: #c4baff;
+    margin-bottom: 1.5rem;
+    overflow-x: auto;
+    line-height: 1.7;
+    white-space: pre;
+  }
+
+  .options-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .opt-btn {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    width: 100%;
+    text-align: left;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 0.85rem 1.1rem;
+    cursor: pointer;
+    transition: all 0.18s;
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 0.9rem;
+    line-height: 1.5;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .opt-btn:hover:not(:disabled) {
+    border-color: var(--border2);
+    background: rgba(124,109,250,0.08);
+    transform: translateX(2px);
+  }
+
+  .opt-key {
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    font-weight: 500;
+    color: var(--muted);
+    min-width: 22px;
+    height: 22px;
+    border: 1px solid var(--border2);
+    border-radius: 5px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 1px;
+    flex-shrink: 0;
+    transition: all 0.18s;
+  }
+
+  .opt-btn:hover:not(:disabled) .opt-key {
+    border-color: var(--accent);
+    color: var(--accent2);
+  }
+
+  .opt-btn.correct {
+    background: rgba(74,222,128,0.08);
+    border-color: rgba(74,222,128,0.4);
+    color: #d1fae5;
+  }
+
+  .opt-btn.correct .opt-key {
+    background: rgba(74,222,128,0.2);
+    border-color: var(--green);
+    color: var(--green);
+  }
+
+  .opt-btn.wrong {
+    background: rgba(248,113,113,0.08);
+    border-color: rgba(248,113,113,0.4);
+    color: #fee2e2;
+  }
+
+  .opt-btn.wrong .opt-key {
+    background: rgba(248,113,113,0.2);
+    border-color: var(--red);
+    color: var(--red);
+  }
+
+  .opt-btn.reveal {
+    background: rgba(74,222,128,0.06);
+    border-color: rgba(74,222,128,0.3);
+    color: #d1fae5;
+  }
+
+  .opt-btn.reveal .opt-key {
+    background: rgba(74,222,128,0.15);
+    border-color: var(--green);
+    color: var(--green);
+  }
+
+  /* FEEDBACK */
+  .feedback-box {
+    margin-top: 1.25rem;
+    border-radius: 10px;
+    padding: 1rem 1.25rem;
+    font-size: 0.875rem;
+    line-height: 1.6;
+    display: none;
+    animation: fadeIn 0.3s ease;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .feedback-box.correct {
+    background: rgba(74,222,128,0.07);
+    border: 1px solid rgba(74,222,128,0.25);
+    color: #bbf7d0;
+    display: block;
+  }
+
+  .feedback-box.wrong {
+    background: rgba(248,113,113,0.07);
+    border: 1px solid rgba(248,113,113,0.25);
+    color: #fecaca;
+    display: block;
+  }
+
+  .feedback-title {
+    font-family: var(--display);
+    font-weight: 700;
+    font-size: 0.82rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 4px;
+  }
+
+  .feedback-title.correct { color: var(--green); }
+  .feedback-title.wrong { color: var(--red); }
+
+  /* FOOTER of card */
+  .q-footer {
+    padding: 1.25rem 1.75rem;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .score-live {
+    font-family: var(--mono);
+    font-size: 0.78rem;
+    color: var(--muted);
+  }
+
+  .score-live span {
+    color: var(--accent2);
+    font-weight: 500;
+  }
+
+  .next-btn {
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 0.6rem 1.4rem;
+    font-family: var(--display);
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: none;
+    transition: all 0.2s;
+    letter-spacing: 0.02em;
+  }
+
+  .next-btn:hover { background: #6a5de8; transform: translateY(-1px); }
+  .next-btn:active { transform: translateY(0); }
+
+  /* RESULTS */
+  .results-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 3rem 2rem;
+    text-align: center;
+    animation: cardIn 0.5s ease;
+  }
+
+  .results-score {
+    font-family: var(--display);
+    font-size: 4rem;
+    font-weight: 800;
+    background: linear-gradient(135deg, #7c6dfa, #a599ff, #c4baff);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    line-height: 1;
+    margin-bottom: 0.5rem;
+  }
+
+  .results-label {
+    color: var(--muted);
+    font-size: 0.9rem;
+    margin-bottom: 2rem;
+  }
+
+  .results-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-bottom: 2rem;
+  }
+
+  .result-stat {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1rem;
+  }
+
+  .result-stat-num {
+    font-family: var(--display);
+    font-size: 1.6rem;
+    font-weight: 700;
+  }
+
+  .result-stat-lbl {
+    font-size: 0.72rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-top: 2px;
+  }
+
+  .results-actions {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 0.7rem 1.6rem;
+    font-family: var(--display);
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .btn-primary:hover { background: #6a5de8; }
+
+  .btn-secondary {
+    background: transparent;
+    color: var(--text);
+    border: 1px solid var(--border2);
+    border-radius: 8px;
+    padding: 0.7rem 1.6rem;
+    font-family: var(--display);
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .btn-secondary:hover { background: var(--surface2); }
+
+  /* GRADE RING */
+  .grade-ring {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 80px; height: 80px;
+    border-radius: 50%;
+    border: 3px solid var(--accent);
+    margin-bottom: 1rem;
+    font-family: var(--display);
+    font-size: 1.6rem;
+    font-weight: 800;
+    color: var(--accent2);
+    box-shadow: 0 0 24px rgba(124,109,250,0.3);
+  }
+
+  code {
+    font-family: var(--mono);
+    font-size: 0.85em;
+    background: rgba(124,109,250,0.15);
+    color: var(--accent2);
+    border-radius: 4px;
+    padding: 1px 6px;
+  }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="logo">
+    <div class="logo-dot"></div>
+    PyQuiz
+  </div>
+  <nav>
+    <ul class="nav-links">
+      <li><a href="index.html" class="active">Section A</a></li>
+      <li><a href="section-b.html">Section B</a></li>
+      <li><a href="section-c.html">Section C</a></li>
+    </ul>
+  </nav>
+</header>
+
+<div class="hero">
+  <div class="section-badge">Section A</div>
+  <h1>Multiple Choice<br><span>Quiz</span></h1>
+  <p>40 questions covering Python fundamentals. Select the best answer for each question — instant feedback after every pick.</p>
+  <div class="stats-row">
+    <div class="stat"><div class="stat-num">40</div><div class="stat-lbl">Questions</div></div>
+    <div class="stat"><div class="stat-num">100</div><div class="stat-lbl">Points</div></div>
+    <div class="stat"><div class="stat-num" id="hero-score">0</div><div class="stat-lbl">Your Score</div></div>
+  </div>
+</div>
+
+<div class="progress-container">
+  <div class="progress-meta">
+    <span class="progress-label" id="prog-label">Question 1 of 40</span>
+    <span class="progress-label" id="prog-pct">0%</span>
+  </div>
+  <div class="progress-track">
+    <div class="progress-fill" id="prog-fill"></div>
+  </div>
+</div>
+
+<div class="quiz-container" id="quiz-container"></div>
+
+<script>
+const Qs = [
+  { q: "What is the result of <code>type(False)</code>?", code: null, opts: ["&lt;class 'int'&gt;","&lt;class 'str'&gt;","&lt;class 'bool'&gt;","&lt;class 'logic'&gt;"], ans: 2, pts: 4, exp: "<code>False</code> is a boolean literal. <code>type(False)</code> returns <code>&lt;class 'bool'&gt;</code>." },
+  { q: "What happens when this code runs?", code: 'rates = {"USD": 4100, "EUR": 4500}\nprint(rates["GBP"])', opts: ["Returns None","Returns 0","Raises a KeyError","Returns False"], ans: 2, pts: 2, exp: "Accessing a missing dictionary key raises a <code>KeyError</code>." },
+  { q: "What is the data type of the result of this expression?", code: "val = 10 / 2", opts: ["int","float","str","bool"], ans: 1, pts: 4, exp: "In Python 3, <code>/</code> always returns a <code>float</code>. So <code>10 / 2</code> is <code>5.0</code>." },
+  { q: "What makes tuples different from lists in Python?", code: null, opts: ["Tuples can store only numbers","Tuples are mutable (can be changed)","Tuples are immutable (cannot be changed after creation)","Tuples do not support indexing"], ans: 2, pts: 2, exp: "Tuples are <strong>immutable</strong> — once created their contents cannot be changed." },
+  { q: "Which string method splits <code>\"2024-01-15|DEPOSIT|5000\"</code> into its components?", code: null, opts: [".slice('|')",".divide('|')",".split('|')",".separate('|')"], ans: 2, pts: 2, exp: "<code>.split('|')</code> splits the string at each <code>|</code> delimiter and returns a list." },
+  { q: "Which of the following is a valid tuple?", code: null, opts: ["t = [1, 2, 3]","t = (1, 2, 3)","t = {1, 2, 3}","t = &lt;1, 2, 3&gt;"], ans: 1, pts: 2, exp: "Tuples use parentheses. Square brackets = list, curly braces = set/dict." },
+  { q: "What does this code print?", code: "print(int('10') + 1)", opts: ["11","101","Error","Null"], ans: 0, pts: 2, exp: "<code>int('10')</code> converts the string to integer 10, then <code>10 + 1 = 11</code>." },
+  { q: "What is the output of the following loop?", code: "for i in range(1, 4):\n    print(i * 10, end=\" \")", opts: ["10 20 30 40","0 10 20 30","10 20 30","1 2 3"], ans: 2, pts: 4, exp: "<code>range(1, 4)</code> produces 1, 2, 3. Multiplied by 10: outputs <code>10 20 30</code>." },
+  { q: "How do you access the third element in this list?", code: "currencies = ['USD', 'EUR', 'GBP', 'JPY']", opts: ["currencies[3]","currencies[2]","currencies(3)","currencies.get(3)"], ans: 1, pts: 4, exp: "Python uses 0-based indexing. Index 2 gives the third element: <code>'GBP'</code>." },
+  { q: "Which of the following is a valid variable name in Python?", code: null, opts: ["1st_account","account-balance","_interest_rate","for"], ans: 2, pts: 4, exp: "<code>_interest_rate</code> is valid. Can't start with digits, use hyphens, or use reserved keywords like <code>for</code>." },
+  { q: "Which statement is used to stop a loop immediately?", code: null, opts: ["stop","exit","continue","break"], ans: 3, pts: 4, exp: "<code>break</code> exits the nearest enclosing loop immediately. <code>continue</code> only skips the current iteration." },
+  { q: "What is the output of this string slice?", code: 'account_type = "SAVINGS"\nprint(account_type[1:4])', opts: ["SAV","AVI","AVING","SAVI"], ans: 1, pts: 2, exp: "Index 1 = 'A', index 4 (exclusive) = 'I': <code>'SAVINGS'[1:4]</code> = <code>'AVI'</code>." },
+  { q: "What is the data type of the value <code>'True'</code> (with quotes)?", code: null, opts: ["bool","string","int","logic"], ans: 1, pts: 2, exp: "With quotes, <code>'True'</code> is a <code>str</code>. Without quotes, <code>True</code> is a <code>bool</code>." },
+  { q: "What is the output of <code>print('a' + 'b')</code>?", code: null, opts: ["ab","a b","Error","['a', 'b']"], ans: 0, pts: 2, exp: "String concatenation with <code>+</code> joins them directly: <code>'a' + 'b' = 'ab'</code>." },
+  { q: "What does the following return?", code: 'import re\ntext = "Account: ACC-001, ACC-045, ACC-789"\nresult = re.findall("ACC-[0-9]+", text)\nprint(result)', opts: ['["ACC-001"]','["ACC-001", "ACC-045", "ACC-789"]','["001", "045", "789"]',"Error"], ans: 1, pts: 2, exp: "<code>re.findall()</code> returns ALL matches as a list — all three account codes match the pattern." },
+  { q: "Which mode opens a file for writing WITHOUT erasing existing content?", code: null, opts: ['"r"','"w"','"a"','"x"'], ans: 2, pts: 2, exp: "<code>'a'</code> (append) adds to the end. <code>'w'</code> erases and rewrites the file." },
+  { q: "Which function from the <code>re</code> module finds ALL occurrences of a pattern in a string?", code: null, opts: ["re.search()","re.match()","re.findall()","re.find()"], ans: 2, pts: 2, exp: "<code>re.findall()</code> returns a list of all non-overlapping matches. <code>re.search()</code> finds only the first." },
+  { q: "What is the output?", code: 'exchange = {"USD": 4100, "EUR": 4500, "THB": 120}\nprint(exchange["EUR"])', opts: ["4100","4500","120","Error"], ans: 1, pts: 2, exp: "<code>exchange['EUR']</code> looks up the key 'EUR' and returns its value: <code>4500</code>." },
+  { q: "Which operator is used to check if two values are EQUAL?", code: null, opts: ["=","==","<>","!="], ans: 1, pts: 4, exp: "<code>==</code> is the equality comparison operator. <code>=</code> is assignment. <code>!=</code> means not equal." },
+  { q: "Which operator is used to check if two values are equal? (2nd occurrence)", code: null, opts: ["==","=","!=","is"], ans: 0, pts: 2, exp: "<code>==</code> compares values. <code>is</code> checks identity (same object in memory)." },
+  { q: "What is the result of <code>3 == '3'</code>?", code: null, opts: ["False","True","Error","None"], ans: 0, pts: 2, exp: "Python compares types too. Integer <code>3</code> ≠ string <code>'3'</code>, so the result is <code>False</code>." },
+  { q: "What function is used to convert a string to an integer?", code: null, opts: ["int()","str()","float()","to_int()"], ans: 0, pts: 2, exp: "<code>int('42')</code> converts the string to integer 42. <code>to_int()</code> does not exist in Python." },
+  { q: "What is the output?", code: 'currency = " USD "\nprint(currency.strip().lower())', opts: ["USD","usd","us","Error"], ans: 1, pts: 2, exp: "<code>.strip()</code> removes whitespace → <code>'USD'</code>, then <code>.lower()</code> → <code>'usd'</code>." },
+  { q: "What is the correct way to safely open and read a file in Python?", code: null, opts: ['file = open("data.txt"); data = file.read()','with open("data.txt", "r") as file: data = file.read()','data = read("data.txt")','file = File.open("data.txt")'], ans: 1, pts: 2, exp: "The <code>with</code> statement automatically closes the file, even if an error occurs — this is best practice." },
+  { q: "What is the result of this slice?", code: "balances = [1000, 2500, 500, 3000, 750]\nprint(balances[1:4])", opts: ["[1000, 2500, 500]","[2500, 500, 3000]","[2500, 500, 3000, 750]","[1000, 2500, 500, 3000]"], ans: 1, pts: 2, exp: "Slice <code>[1:4]</code> takes indices 1, 2, 3: <code>[2500, 500, 3000]</code>." },
+  { q: "What will this code output?", code: "transactions = [100, 200, 300]\ntotal = 0\nfor t in transactions:\n    total = total + t\nprint(total)", opts: ["100","300","600","0"], ans: 2, pts: 4, exp: "The loop accumulates: 0+100=100, 100+200=300, 300+300=600. Output: <code>600</code>." },
+  { q: "What is the correct way to create variable 'x' with numeric value 5?", code: null, opts: ["x = 5","int x = 5","x : 5","variable x = 5"], ans: 0, pts: 2, exp: "Python uses simple assignment: <code>x = 5</code>. No type declarations like in Java or C." },
+  { q: "What is the output?", code: 'account = {"name": "Dara", "balance": 3000}\nprint(account.get("phone", "N/A"))', opts: ["None","Error","N/A","phone"], ans: 2, pts: 2, exp: "<code>.get(key, default)</code> returns the default if key doesn't exist. 'phone' not in dict → returns <code>'N/A'</code>." },
+  { q: "What is the output?", code: "rates = [4050, 4100, 4080, 4120]\nrates.append(4090)\nprint(len(rates))", opts: ["4","5","6","Error"], ans: 1, pts: 2, exp: "<code>.append()</code> adds one element. Original length 4 + 1 = <code>5</code>." },
+  { q: "Which method sorts a list IN PLACE (modifies the original)?", code: null, opts: ["sorted()",".sort()",".order()",".arrange()"], ans: 1, pts: 2, exp: "<code>.sort()</code> modifies the list in place. <code>sorted()</code> returns a new sorted list." },
+  { q: "What will be the output?", code: 'balance = 1000\nprint("Balance: " + str(balance))', opts: ["Balance: 1000","Balance: balance","Error: can only concatenate str","Balance: 1000.0"], ans: 0, pts: 4, exp: "<code>str(1000)</code> converts to <code>'1000'</code>, concatenated: <code>Balance: 1000</code>." },
+  { q: "What does the following return?", code: 'swift_code = "ACLBKHPP"\nprint(swift_code.find("KH"))', opts: ["True","5","4","-1"], ans: 2, pts: 2, exp: "<code>.find()</code> returns the starting index. 'KH' starts at index 4 in 'ACLBKHPP'." },
+  { q: "What is the output?", code: 'account = {"name": "Sokha", "balance": 5000}\naccount["balance"] = 5500\nprint(account)', opts: ['{"name": "Sokha", "balance": 5000}','{"name": "Sokha", "balance": 5500}','Error: key already exists','{"balance": 5500}'], ans: 1, pts: 2, exp: "Dictionaries are mutable. Assigning to an existing key updates its value to <code>5500</code>." },
+  { q: "Which method returns all the KEYS of a dictionary?", code: null, opts: [".items()",".values()",".keys()",".index()"], ans: 2, pts: 2, exp: "<code>.keys()</code> returns all keys. <code>.values()</code> returns values. <code>.items()</code> returns key-value pairs." },
+  { q: "What is the output of <code>print(type(5.0))</code>?", code: null, opts: ["&lt;class 'int'&gt;","&lt;class 'float'&gt;","&lt;class 'double'&gt;","&lt;class 'num'&gt;"], ans: 1, pts: 2, exp: "<code>5.0</code> has a decimal point so it is a float: <code>&lt;class 'float'&gt;</code>." },
+  { q: "How do you start a comment in Python?", code: null, opts: ["#","//","/*","--"], ans: 0, pts: 2, exp: "<code>#</code> starts a single-line comment in Python. <code>//</code> is used in JavaScript and C++." },
+  { q: "When reading lines from a file using a for loop, each line typically ends with:", code: null, opts: ["A semicolon (;)","A space character","A newline character (\\n)","Nothing extra"], ans: 2, pts: 2, exp: "Each line read from a file includes the trailing newline <code>\\n</code>. Use <code>.strip()</code> to remove it." },
+  { q: "What is the output?", code: 'transactions = ["deposit", "withdrawal", "transfer"]\ntransactions.pop(1)\nprint(transactions)', opts: ['["deposit", "transfer"]','["withdrawal", "transfer"]','["deposit", "withdrawal"]',"Error"], ans: 0, pts: 2, exp: "<code>.pop(1)</code> removes index 1 ('withdrawal'), leaving <code>['deposit', 'transfer']</code>." },
+  { q: "What is the value of x after this code executes?", code: "x = 10\nif x > 5:\n    x = x + 5\nif x > 12:\n    x = x + 2", opts: ["10","15","17","12"], ans: 2, pts: 4, exp: "First: x=10>5 → x=15. Second: x=15>12 → x=17. Both are separate if-statements." },
+  { q: "Which function allows you to get user input from the keyboard?", code: null, opts: ["input()","read()","get()","scan()"], ans: 0, pts: 2, exp: "<code>input()</code> reads from stdin (keyboard) and always returns a string." },
+];
+
+const LABELS = ['A','B','C','D'];
+let cur = 0, score = 0, earnedPts = 0, totalPts = 0, answered = false;
+
+function totalPossible() { return Qs.reduce((a,q)=>a+q.pts,0); }
+
+function render() {
+  const container = document.getElementById('quiz-container');
+  const pctDone = Math.round((cur / Qs.length) * 100);
+  document.getElementById('prog-fill').style.width = pctDone + '%';
+  document.getElementById('prog-pct').textContent = pctDone + '%';
+  document.getElementById('hero-score').textContent = earnedPts;
+
+  if (cur >= Qs.length) {
+    document.getElementById('prog-fill').style.width = '100%';
+    document.getElementById('prog-pct').textContent = '100%';
+    document.getElementById('prog-label').textContent = 'Complete!';
+    const pct = Math.round((earnedPts / totalPossible()) * 100);
+    let grade = pct>=90?'A':pct>=80?'B':pct>=70?'C':pct>=60?'D':'F';
+    container.innerHTML = `
+      <div class="results-card">
+        <div class="grade-ring">${grade}</div>
+        <div class="results-score">${earnedPts}/${totalPossible()}</div>
+        <div class="results-label">points earned &nbsp;·&nbsp; ${pct}% accuracy</div>
+        <div class="results-grid">
+          <div class="result-stat"><div class="result-stat-num" style="color:#a599ff">${Qs.length}</div><div class="result-stat-lbl">Questions</div></div>
+          <div class="result-stat"><div class="result-stat-num" style="color:#4ade80">${score}</div><div class="result-stat-lbl">Correct</div></div>
+          <div class="result-stat"><div class="result-stat-num" style="color:#f87171">${Qs.length-score}</div><div class="result-stat-lbl">Incorrect</div></div>
+        </div>
+        <div class="results-actions">
+          <button class="btn-primary" onclick="restart()">↺ Retake Quiz</button>
+          <a href="section-b.html" class="btn-secondary">Section B →</a>
+        </div>
+      </div>`;
+    return;
+  }
+
+  const q = Qs[cur];
+  document.getElementById('prog-label').textContent = `Question ${cur+1} of ${Qs.length}`;
+  const codeHtml = q.code ? `<div class="q-code">${q.code}</div>` : '';
+  const optsHtml = q.opts.map((o,i) =>
+    `<button class="opt-btn" id="opt-${i}" onclick="choose(${i})">
+      <span class="opt-key">${LABELS[i]}</span>
+      <span>${o}</span>
+    </button>`
+  ).join('');
+
+  container.innerHTML = `
+    <div class="q-card">
+      <div class="q-header">
+        <span class="q-num">Q${cur+1} / ${Qs.length}</span>
+        <span class="q-pts-badge">${q.pts} pts</span>
+      </div>
+      <div class="q-body">
+        <div class="q-text">${q.q}</div>
+        ${codeHtml}
+        <div class="options-grid">${optsHtml}</div>
+        <div class="feedback-box" id="fb"></div>
+      </div>
+      <div class="q-footer">
+        <span class="score-live">Score: <span>${earnedPts} pts</span></span>
+        <button class="next-btn" id="next-btn" onclick="next()">${cur===Qs.length-1?'See Results →':'Next →'}</button>
+      </div>
+    </div>`;
+  answered = false;
+}
+
+function choose(idx) {
+  if (answered) return;
+  answered = true;
+  const q = Qs[cur];
+  const fb = document.getElementById('fb');
+  for (let i=0;i<4;i++) { const b=document.getElementById(`opt-${i}`); if(b)b.disabled=true; }
+  if (idx === q.ans) {
+    score++; earnedPts += q.pts;
+    document.getElementById(`opt-${idx}`).classList.add('correct');
+    fb.className = 'feedback-box correct';
+    fb.innerHTML = `<div class="feedback-title correct">✓ Correct!</div>${q.exp}`;
+    document.getElementById('hero-score').textContent = earnedPts;
+  } else {
+    document.getElementById(`opt-${idx}`).classList.add('wrong');
+    const cb = document.getElementById(`opt-${q.ans}`);
+    if (cb) cb.classList.add('reveal');
+    fb.className = 'feedback-box wrong';
+    fb.innerHTML = `<div class="feedback-title wrong">✗ Incorrect</div>Correct answer: <strong>${LABELS[q.ans]}</strong>. ${q.exp}`;
+  }
+  document.getElementById('next-btn').style.display = 'inline-block';
+  totalPts += q.pts;
+}
+
+function next() { cur++; render(); }
+function restart() { cur=0; score=0; earnedPts=0; totalPts=0; render(); }
+
+render();
+</script>
+</body>
+</html>
